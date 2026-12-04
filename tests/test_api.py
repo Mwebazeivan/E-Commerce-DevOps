@@ -62,6 +62,13 @@ class StoreApiTests(unittest.TestCase):
             409,
         )
 
+    def test_unknown_product_is_rejected(self):
+        status, body = self.request(
+            "POST", "/api/orders", {"product_id": "unknown", "quantity": 1}
+        )
+        self.assertEqual(status, 404)
+        self.assertEqual(body["error"], "product not found")
+
     def test_unknown_routes_return_not_found(self):
         self.assertEqual(self.request("GET", "/missing")[0], 404)
 
