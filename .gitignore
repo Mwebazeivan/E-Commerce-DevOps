@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 *.pdf
 *.zip
+26RP01024_CAT1.docx
 *.db
 *.sqlite3
 *.sqlite3-*
