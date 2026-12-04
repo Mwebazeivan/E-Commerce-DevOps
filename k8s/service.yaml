@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: kijani-store
+  labels:
+    app: kijani-store
+spec:
+  type: ClusterIP
+  selector:
+    app: kijani-store
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP

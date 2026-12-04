@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kijani-store-config
+data:
+  APP_NAME: "kijani-store-api"
+  PORT: "8080"

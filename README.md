@@ -1,0 +1,108 @@
+# Kijani Market DevOps Lab
+
+Kijani Market is a small online retailer that needs a repeatable, secure way to
+deploy its product catalogue and order service. This lab implements a
+standard-library Python API, a least-privilege Linux service, a hardened
+container image, and a Kubernetes Deployment/Service with externalized
+configuration and health probes.
+
+The API is a teaching/demo service: its product inventory and orders are held
+in process memory and reset on restart. It is not intended for real customer
+or payment data.
+
+## Architecture and network plan
+
+```text
+Administrator workstation
+        | HTTPS/SSH in a real deployment; HTTP only for this local lab
+        v
+Linux host / Kubernetes node (example lab subnet: 192.168.56.0/24)
+        |
+        +-- Docker container: non-root API, TCP 8080
+        |
+        +-- Kubernetes Service: ClusterIP TCP 80
+                |
+                +-- Deployment: 2 API Pods, TCP 8080
+```
+
+| Component | Example address / port | Purpose |
+|---|---|---|
+| Admin workstation | `192.168.56.10/24` | Management/test client |
+| Linux node | `192.168.56.20/24` | Host for Docker or local Kubernetes |
+| API process/container | TCP `8080` | HTTP health and store API |
+| Kubernetes Service | ClusterIP, TCP `80` | Stable in-cluster endpoint |
+| Kubernetes Pod network | `10.244.0.0/16` (cluster-dependent) | Pod-to-pod traffic |
+| Kubernetes Service network | `10.96.0.0/12` (cluster-dependent) | Virtual service addresses |
+
+These are a proposed isolated lab plan, not addresses configured on the
+workstation. Use the actual VM/cluster address ranges if they differ; do not
+apply this example to an organisation's production network.
+
+## API endpoints
+
+* `GET /healthz`, `GET /readyz`: health and readiness checks.
+* `GET /api/products`: list products and remaining stock.
+* `POST /api/orders`: submit `{"product_id":"coffee","quantity":2}`.
+* `GET /api/orders`: list orders created since this process started.
+
+## Local checks
+
+Requires Python 3.10+; the API itself uses only the Python standard library.
+
+```powershell
+python -m unittest discover -s tests -v
+python app\main.py
+```
+
+In another terminal:
+
+```powershell
+curl.exe http://127.0.0.1:8080/healthz
+curl.exe http://127.0.0.1:8080/api/products
+curl.exe -X POST http://127.0.0.1:8080/api/orders `
+  -H "Content-Type: application/json" `
+  -d "{\"product_id\":\"coffee\",\"quantity\":2}"
+```
+
+## Linux host administration
+
+On an Ubuntu/Debian lab VM, copy/clone this project and run
+`sudo bash scripts/provision-linux.sh`. The script creates a locked-down
+`ecomsvc` system account and `ecom-app` group, installs the service code under
+`/opt/kijani-store`, configures a systemd unit, and enables the service. Check
+it with:
+
+```bash
+id ecomsvc
+stat -c '%A %U:%G %n' /opt/kijani-store /opt/kijani-store/main.py
+systemctl --no-pager status kijani-store
+sudo bash scripts/network-check.sh 127.0.0.1 8080
+```
+
+The provisioning script changes the Linux host and must only be run with
+administrator approval on a disposable/authorized lab VM.
+
+## Docker and Kubernetes
+
+```bash
+docker build -t kijani-store:1.0.0 .
+docker run --rm -d --name kijani-store -p 8080:8080 kijani-store:1.0.0
+docker ps
+docker inspect --format '{{.State.Health.Status}}' kijani-store
+docker logs kijani-store
+```
+
+With a working local Kubernetes cluster and the image available to its node:
+
+```bash
+kubectl apply -f k8s/
+kubectl rollout status deployment/kijani-store
+kubectl get deployments,pods,services -l app=kijani-store
+kubectl scale deployment/kijani-store --replicas=3
+kubectl port-forward service/kijani-store 8081:80
+```
+
+The Deployment sets a non-root identity, read-only root filesystem, dropped
+Linux capabilities, resource requests/limits, and HTTP probes. The ConfigMap
+keeps non-secret runtime settings outside the image. No credentials or payment
+secrets belong in this repository.
