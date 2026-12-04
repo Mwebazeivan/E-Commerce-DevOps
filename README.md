@@ -22,7 +22,7 @@ Linux host / Kubernetes node (example lab subnet: 192.168.56.0/24)
         |
         +-- Kubernetes Service: ClusterIP TCP 80
                 |
-                +-- Deployment: 2 API Pods, TCP 8080
+                +-- Deployment: 2 API Pods by default, TCP 8080
 ```
 
 | Component | Example address / port | Purpose |
@@ -131,4 +131,8 @@ secrets belong in this repository.
 ## Evidence captures
 
 The `evidence/` directory contains genuine browser captures of the host health
-endpoint and the deployed Kubernetes health and product endpoints.
+endpoint and the deployed Kubernetes health and product endpoints, plus
+numbered terminal captures of Linux service administration, networking, Git,
+Docker, Kubernetes rollout/scaling, and API test results. During validation,
+the Kubernetes Deployment was scaled from its two-replica manifest default to
+three Ready replicas.
