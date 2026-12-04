@@ -150,10 +150,12 @@ runtime settings. No credentials or payment secrets belong in this repository.
 ## Evidence captures
 
 The `evidence/` directory contains genuine browser and terminal captures from
-the lab. Some screenshots record the earlier API-only release, including its
-image tag, five-test baseline, and three-replica scaling exercise; they are
-historical evidence, not the current authenticated deployment state. The
-current state is one authenticated API replica on a persistent volume, image
+the lab. `07-login-dashboard.png` and `08-kubernetes-login.png` show the current
+customer sign-in screen through systemd and the kind port-forward. Some earlier
+screenshots record the API-only release, including its image tag, five-test
+baseline, and three-replica scaling exercise; they are historical evidence,
+not the current authenticated deployment state. The current state is one
+authenticated API replica on a persistent volume, image
 `mwebazeivan/kijani-store:1.2.1`, and nine passing API tests. The active
 application is also available at <http://localhost:8080/> under systemd and
 <http://localhost:8081/> through the kind Kubernetes port-forward.
