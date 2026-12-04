@@ -5,7 +5,7 @@ metadata:
   labels:
     app: kijani-store
 spec:
-  replicas: 2
+  replicas: 1
   selector:
     matchLabels:
       app: kijani-store
@@ -19,16 +19,21 @@ spec:
         runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
         seccompProfile:
           type: RuntimeDefault
       containers:
         - name: api
-          image: mwebazeivan/kijani-store:1.0.0
+          image: mwebazeivan/kijani-store:1.2.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
               protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /data
           envFrom:
             - configMapRef:
                 name: kijani-store-config
@@ -57,3 +62,7 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: kijani-store-data

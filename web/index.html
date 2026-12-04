@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#153a31">
+    <title>Kijani Market | DevOps Lab</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script defer src="/assets/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview" aria-label="Kijani Market overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M19.5 4.5C11.3 4.5 6 8.2 6 14.2c0 2.4 1.7 4.1 4.1 4.1 6 0 9.4-5.8 9.4-13.8Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M4.5 20c2.6-4.1 5.7-7.1 10-9.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">Kijani Market<small>DEVOPS LAB</small></span>
+        </a>
+
+        <p class="nav-label">WORKSPACE</p>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="#overview" data-view="overview" class="nav-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            <span>Overview</span>
+          </a>
+          <a href="#network" data-view="network" class="nav-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M11 7.3 7 15.7M13 7.3l4 8.4M8.5 18h7" /></svg>
+            <span>Network plan</span>
+          </a>
+          <a href="#deployment" data-view="deployment" class="nav-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.8 7.5 4.4 7.5-4.4M12 12.2V21"/></svg>
+            <span>API deployment</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <span class="live-indicator" id="sidebar-indicator"></span>
+          <div><strong id="sidebar-status">Checking service</strong><small>Local lab environment</small></div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="breadcrumbs"><span>Workspace</span><span class="crumb-separator">/</span><strong id="breadcrumb">Overview</strong></div>
+          <div class="topbar-actions">
+            <span class="environment-pill"><span class="live-indicator"></span> DEVELOPMENT</span>
+            <span class="user-label" id="user-label"></span>
+            <button class="button button-secondary signout-button" id="logout-button" type="button">Sign out</button>
+            <button class="icon-button mobile-menu" id="menu-button" aria-label="Toggle navigation" aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="page-content" id="app-root" tabindex="-1"></div>
+        <footer class="page-footer">
+          <span>Kijani Market DevOps Lab</span>
+          <span>Customer accounts persist · Sample orders reset when the service restarts</span>
+        </footer>
+      </main>
+    </div>
+    <noscript>This dashboard needs JavaScript enabled to load live API data.</noscript>
+  </body>
+</html>

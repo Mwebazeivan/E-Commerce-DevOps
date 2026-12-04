@@ -5,3 +5,5 @@ metadata:
 data:
   APP_NAME: "kijani-store-api"
   PORT: "8080"
+  DATABASE_PATH: "/data/kijani-store.sqlite3"
+  COOKIE_SECURE: "false"

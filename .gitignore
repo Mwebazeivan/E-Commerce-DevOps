@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 *.pdf
 *.zip
+*.db
+*.sqlite3
+*.sqlite3-*
+.env

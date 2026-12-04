@@ -1,14 +1,16 @@
 # Kijani Market DevOps Lab
 
 Kijani Market is a small online retailer that needs a repeatable, secure way to
-deploy its product catalogue and order service. This lab implements a
-standard-library Python API, a least-privilege Linux service, a hardened
-container image, and a Kubernetes Deployment/Service with externalized
-configuration and health probes.
+deploy its product catalogue and order service. This lab implements a live web
+dashboard with customer self-registration and login, a standard-library Python
+API, a least-privilege Linux service, a hardened container image, and a
+Kubernetes Deployment/Service with a persistent account database.
 
-The API is a teaching/demo service: its product inventory and orders are held
-in process memory and reset on restart. It is not intended for real customer
-or payment data.
+Customer passwords are stored as PBKDF2-SHA256 hashes, and authentication uses
+random, server-side sessions in SQLite with an HttpOnly, SameSite cookie.
+Accounts persist across service restarts when the configured database path is
+persistent. Inventory and sample orders remain in process memory and reset on
+restart. This is a coursework demo, not a production payment service.
 
 ## Architecture and network plan
 
@@ -22,7 +24,9 @@ Linux host / Kubernetes node (example lab subnet: 192.168.56.0/24)
         |
         +-- Kubernetes Service: ClusterIP TCP 80
                 |
-                +-- Deployment: 2 API Pods by default, TCP 8080
+                +-- Deployment: 1 API Pod, TCP 8080
+                      |
+                      +-- PersistentVolumeClaim: SQLite accounts and sessions
 ```
 
 | Component | Example address / port | Purpose |
@@ -45,28 +49,32 @@ production network.
 
 ## API endpoints
 
-* `GET /healthz`, `GET /readyz`: health and readiness checks.
-* `GET /api/products`: list products and remaining stock.
-* `POST /api/orders`: submit `{"product_id":"coffee","quantity":2}`.
-* `GET /api/orders`: list orders created since this process started.
+* `GET /`: responsive Kijani Market operations dashboard.
+* `GET /healthz`, `GET /readyz`: public liveness and database-readiness checks.
+* `POST /api/auth/register`: create a customer account and sign in.
+* `POST /api/auth/login`, `POST /api/auth/logout`: manage the customer session.
+* `GET /api/auth/me`: return the signed-in customer.
+* `GET /api/products`, `GET /api/orders`: authenticated sample data.
+* `POST /api/orders`: authenticated order request, e.g.
+  `{"product_id":"coffee","quantity":2}`.
 
 ## Local checks
 
 Requires Python 3.10+; the API itself uses only the Python standard library.
 
-```powershell
-python -m unittest discover -s tests -v
-python app\main.py
+```bash
+python3 -m unittest discover -s tests -v
+python3 app/main.py
 ```
 
-In another terminal:
+Open the dashboard at <http://localhost:8080/>, choose **Create account**, and
+register a username and password (12–128 characters). The app checks service
+health, shows live sample stock and orders, and lets signed-in customers place
+a test order. Local HTTP is used only for the lab; set `COOKIE_SECURE=true`
+when serving the app over HTTPS.
 
 ```powershell
 curl.exe http://127.0.0.1:8080/healthz
-curl.exe http://127.0.0.1:8080/api/products
-curl.exe -X POST http://127.0.0.1:8080/api/orders `
-  -H "Content-Type: application/json" `
-  -d "{\"product_id\":\"coffee\",\"quantity\":2}"
 ```
 
 ## Linux host administration
@@ -74,12 +82,13 @@ curl.exe -X POST http://127.0.0.1:8080/api/orders `
 On an Ubuntu/Debian lab VM, copy/clone this project and run
 `sudo bash scripts/provision-linux.sh`. The script creates a locked-down
 `ecomsvc` system account and `ecom-app` group, installs the service code under
-`/opt/kijani-store`, configures a systemd unit, and enables the service. Check
-it with:
+`/opt/kijani-store` (including the dashboard assets), stores the SQLite database
+under `/var/lib/kijani-store`, configures a systemd unit, and enables the
+service. Check it with:
 
 ```bash
 id ecomsvc
-stat -c '%A %U:%G %n' /opt/kijani-store /opt/kijani-store/main.py
+stat -c '%A %U:%G %n' /opt/kijani-store /opt/kijani-store/app/main.py
 systemctl --no-pager status kijani-store
 sudo bash scripts/network-check.sh 127.0.0.1 8080
 ```
@@ -92,47 +101,52 @@ administrator approval on a disposable/authorized lab VM.
 The published image is available at [mwebazeivan/kijani-store on Docker Hub](https://hub.docker.com/r/mwebazeivan/kijani-store):
 
 ```bash
-docker pull mwebazeivan/kijani-store:1.0.0
-docker run --rm -d --name kijani-store -p 8080:8080 mwebazeivan/kijani-store:1.0.0
+docker pull mwebazeivan/kijani-store:1.2.0
+docker volume create kijani-store-data
+docker run --rm -d --name kijani-store -p 8080:8080 \
+  -v kijani-store-data:/data mwebazeivan/kijani-store:1.2.0
 ```
 
 To build the image from source instead:
 
 ```bash
-docker build -t kijani-store:1.0.0 .
-docker run --rm -d --name kijani-store -p 8080:8080 kijani-store:1.0.0
+docker build -t kijani-store:1.2.0 .
+docker volume create kijani-store-data
+docker run --rm -d --name kijani-store -p 8080:8080 \
+  -v kijani-store-data:/data kijani-store:1.2.0
 docker ps
 docker inspect --format '{{.State.Health.Status}}' kijani-store
 docker logs kijani-store
 ```
 
-Create a local three-node test cluster with kind, then deploy the public image:
+Create and enable Docker Desktop Kubernetes from Docker Desktop's Kubernetes
+page, then select that context and deploy the public image:
 
 ```bash
-kind create cluster --name kijani-store --config kind-config.yaml --image kindest/node:v1.32.0
-kubectl config use-context kind-kijani-store
+kubectl config use-context docker-desktop
 kubectl cluster-info
 kubectl apply -f k8s/
 kubectl rollout status deployment/kijani-store
-kubectl get deployments,pods,services -l app=kijani-store
-kubectl scale deployment/kijani-store --replicas=3
-kubectl rollout status deployment/kijani-store
-kubectl get deployments,pods,services -l app=kijani-store
+kubectl get pvc,deployments,pods,services -l app=kijani-store
 kubectl port-forward service/kijani-store 8081:80
 ```
 
-Delete the test cluster when finished with `kind delete cluster --name kijani-store`.
+Then open <http://localhost:8081/>. The Kubernetes deployment uses one API
+replica because SQLite is stored on a single-writer persistent volume; running
+multiple replicas with independent local databases would split customer
+accounts and sessions. The cluster can be scaled for a stateless exercise, but
+use a shared database such as PostgreSQL before running multiple API replicas.
 
 The Deployment sets a non-root identity, read-only root filesystem, dropped
-Linux capabilities, resource requests/limits, and HTTP probes. The ConfigMap
-keeps non-secret runtime settings outside the image. No credentials or payment
-secrets belong in this repository.
+Linux capabilities, resource requests/limits, HTTP probes, and a persistent
+volume claim for accounts and sessions. The ConfigMap contains non-secret
+runtime settings. No credentials or payment secrets belong in this repository.
 
 ## Evidence captures
 
 The `evidence/` directory contains genuine browser captures of the host health
 endpoint and the deployed Kubernetes health and product endpoints, plus
 numbered terminal captures of Linux service administration, networking, Git,
-Docker, Kubernetes rollout/scaling, and API test results. During validation,
-the Kubernetes Deployment was scaled from its two-replica manifest default to
-three Ready replicas.
+Docker, Kubernetes rollout/scaling, and API test results. Capture fresh
+screenshots of the sign-up/login flow and Docker Desktop Kubernetes after
+enabling the cluster; old screenshots show the earlier API-only version.
