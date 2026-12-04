@@ -106,17 +106,29 @@ docker inspect --format '{{.State.Health.Status}}' kijani-store
 docker logs kijani-store
 ```
 
-With a working local Kubernetes cluster and the image available to its node:
+Create a local three-node test cluster with kind, then deploy the public image:
 
 ```bash
+kind create cluster --name kijani-store --config kind-config.yaml --image kindest/node:v1.32.0
+kubectl config use-context kind-kijani-store
+kubectl cluster-info
 kubectl apply -f k8s/
 kubectl rollout status deployment/kijani-store
 kubectl get deployments,pods,services -l app=kijani-store
 kubectl scale deployment/kijani-store --replicas=3
+kubectl rollout status deployment/kijani-store
+kubectl get deployments,pods,services -l app=kijani-store
 kubectl port-forward service/kijani-store 8081:80
 ```
+
+Delete the test cluster when finished with `kind delete cluster --name kijani-store`.
 
 The Deployment sets a non-root identity, read-only root filesystem, dropped
 Linux capabilities, resource requests/limits, and HTTP probes. The ConfigMap
 keeps non-secret runtime settings outside the image. No credentials or payment
 secrets belong in this repository.
+
+## Evidence captures
+
+The `evidence/` directory contains genuine browser captures of the host health
+endpoint and the deployed Kubernetes health and product endpoints.
