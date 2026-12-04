@@ -89,6 +89,15 @@ administrator approval on a disposable/authorized lab VM.
 
 ## Docker and Kubernetes
 
+The published image is available at [mwebazeivan/kijani-store on Docker Hub](https://hub.docker.com/r/mwebazeivan/kijani-store):
+
+```bash
+docker pull mwebazeivan/kijani-store:1.0.0
+docker run --rm -d --name kijani-store -p 8080:8080 mwebazeivan/kijani-store:1.0.0
+```
+
+To build the image from source instead:
+
 ```bash
 docker build -t kijani-store:1.0.0 .
 docker run --rm -d --name kijani-store -p 8080:8080 kijani-store:1.0.0
