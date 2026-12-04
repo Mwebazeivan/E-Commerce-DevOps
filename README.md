@@ -27,16 +27,21 @@ Linux host / Kubernetes node (example lab subnet: 192.168.56.0/24)
 
 | Component | Example address / port | Purpose |
 |---|---|---|
-| Admin workstation | `192.168.56.10/24` | Management/test client |
-| Linux node | `192.168.56.20/24` | Host for Docker or local Kubernetes |
+| Admin workstation | `192.168.56.10/24` | Proposed management client in an isolated VM lab |
+| Linux node | `192.168.56.20/24` | Proposed host address in an isolated VM lab |
+| Current WSL2 Linux interface | `172.18.96.237/20` | Dynamically assigned address observed during validation |
+| Current WSL2 default gateway | `172.18.96.1` | Dynamically assigned route observed during validation |
 | API process/container | TCP `8080` | HTTP health and store API |
 | Kubernetes Service | ClusterIP, TCP `80` | Stable in-cluster endpoint |
 | Kubernetes Pod network | `10.244.0.0/16` (cluster-dependent) | Pod-to-pod traffic |
 | Kubernetes Service network | `10.96.0.0/12` (cluster-dependent) | Virtual service addresses |
 
 These are a proposed isolated lab plan, not addresses configured on the
-workstation. Use the actual VM/cluster address ranges if they differ; do not
-apply this example to an organisation's production network.
+workstation. In the current WSL2 environment, the Linux hostname is `INGABO`;
+the `eth0` address and gateway above are managed by WSL and can change. I did
+not replace that dynamic configuration. Use the actual VM/cluster address
+ranges if they differ; do not apply the proposed subnet to an organisation's
+production network.
 
 ## API endpoints
 
