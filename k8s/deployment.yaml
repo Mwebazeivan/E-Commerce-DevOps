@@ -25,7 +25,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: mwebazeivan/kijani-store:1.2.0
+          image: mwebazeivan/kijani-store:1.2.1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

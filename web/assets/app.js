@@ -219,12 +219,12 @@ function networkView() {
       </article>
       <article class="info-card">
         <span class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="m11 7-4 9m6-9 4 9M8 18h8"/></svg></span>
-        <h3>Docker Desktop Kubernetes</h3><p>The in-cluster Service routes requests to the ready application Pod.</p>
-        <span class="info-value">ClusterIP :80 → Pod :8080</span>
+        <h3>kind Kubernetes Service</h3><p>The active kind cluster routes requests to the ready application Pod. Docker Desktop Kubernetes is a separate context.</p>
+        <span class="info-value">kind-kijani-store · ClusterIP :80</span>
       </article>
     </section>
     <section class="content-section panel">
-      <header class="panel-header"><h3>Observed lab network</h3><span class="panel-kicker">WSL2 + Docker Desktop</span></header>
+      <header class="panel-header"><h3>Observed lab network</h3><span class="panel-kicker">WSL2 + kind Kubernetes</span></header>
       <div class="form-body">
         <div class="route-list">
           <div class="route-row"><span>Linux hostname</span><code>INGABO</code></div>
@@ -252,7 +252,7 @@ function deploymentView() {
     <section class="hero">
       <span class="eyebrow">03 / API DEPLOYMENT</span>
       <h1>One system, three deployment paths.</h1>
-      <p>The same Python service runs under systemd, as a Docker image, and in Docker Desktop Kubernetes.</p>
+      <p>The same Python service runs under systemd, as a Docker image, and in the local kind Kubernetes cluster.</p>
       <div class="hero-actions">
         <a class="button button-primary" href="/healthz" target="_blank" rel="noreferrer">Open health check ↗</a>
         <a class="button button-secondary" href="/api/products" target="_blank" rel="noreferrer">View API catalogue ↗</a>
@@ -268,12 +268,12 @@ function deploymentView() {
       <article class="info-card">
         <span class="info-icon"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="M8 9h8v6H8z"/></svg></span>
         <h3>Published container</h3><p>Non-root image with a Docker health check.</p>
-        <span class="info-value">mwebazeivan/kijani-store:1.2.0</span>
+        <span class="info-value">mwebazeivan/kijani-store:1.2.1</span>
       </article>
       <article class="info-card">
         <span class="info-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><path d="m11 7-4 9m6-9 4 9M8 18h8"/></svg></span>
-        <h3>Docker Desktop Kubernetes</h3><p>One API replica uses a persistent volume for customer accounts and sessions.</p>
-        <span class="info-value">SQLite volume · ClusterIP Service</span>
+        <h3>kind Kubernetes</h3><p>Three Ready cluster nodes; one API replica uses a persistent volume for customer accounts and sessions.</p>
+        <span class="info-value">3 nodes · 1 API replica</span>
       </article>
     </section>
     <section class="content-section panel">

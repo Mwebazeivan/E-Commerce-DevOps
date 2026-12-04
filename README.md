@@ -101,29 +101,30 @@ administrator approval on a disposable/authorized lab VM.
 The published image is available at [mwebazeivan/kijani-store on Docker Hub](https://hub.docker.com/r/mwebazeivan/kijani-store):
 
 ```bash
-docker pull mwebazeivan/kijani-store:1.2.0
+docker pull mwebazeivan/kijani-store:1.2.1
 docker volume create kijani-store-data
 docker run --rm -d --name kijani-store -p 8080:8080 \
-  -v kijani-store-data:/data mwebazeivan/kijani-store:1.2.0
+  -v kijani-store-data:/data mwebazeivan/kijani-store:1.2.1
 ```
 
 To build the image from source instead:
 
 ```bash
-docker build -t kijani-store:1.2.0 .
+docker build -t kijani-store:1.2.1 .
 docker volume create kijani-store-data
 docker run --rm -d --name kijani-store -p 8080:8080 \
-  -v kijani-store-data:/data kijani-store:1.2.0
+  -v kijani-store-data:/data kijani-store:1.2.1
 docker ps
 docker inspect --format '{{.State.Health.Status}}' kijani-store
 docker logs kijani-store
 ```
 
-Create and enable Docker Desktop Kubernetes from Docker Desktop's Kubernetes
-page, then select that context and deploy the public image:
+The currently verified Kubernetes deployment uses the existing three-node
+`kind-kijani-store` cluster. It is separate from Docker Desktop's integrated
+Kubernetes cluster:
 
 ```bash
-kubectl config use-context docker-desktop
+kubectl config use-context kind-kijani-store
 kubectl cluster-info
 kubectl apply -f k8s/
 kubectl rollout status deployment/kijani-store
@@ -131,11 +132,15 @@ kubectl get pvc,deployments,pods,services -l app=kijani-store
 kubectl port-forward service/kijani-store 8081:80
 ```
 
-Then open <http://localhost:8081/>. The Kubernetes deployment uses one API
-replica because SQLite is stored on a single-writer persistent volume; running
-multiple replicas with independent local databases would split customer
-accounts and sessions. The cluster can be scaled for a stateless exercise, but
-use a shared database such as PostgreSQL before running multiple API replicas.
+Then open <http://localhost:8081/>. The Deployment currently runs one API
+replica because SQLite is stored on a persistent volume; running multiple
+replicas with independent local databases would split customer accounts and
+sessions. The current context and the Docker Desktop Kubernetes context are
+different. If you want this workload in Docker Desktop's Kubernetes view, first
+create that cluster in the Docker Desktop UI, verify `kubectl config get-contexts`
+lists `docker-desktop`, and only then switch to it and apply the manifests. Do
+not run the apply commands if that context is missing, or Kubernetes will use
+the currently selected context.
 
 The Deployment sets a non-root identity, read-only root filesystem, dropped
 Linux capabilities, resource requests/limits, HTTP probes, and a persistent
@@ -144,9 +149,11 @@ runtime settings. No credentials or payment secrets belong in this repository.
 
 ## Evidence captures
 
-The `evidence/` directory contains genuine browser captures of the host health
-endpoint and the deployed Kubernetes health and product endpoints, plus
-numbered terminal captures of Linux service administration, networking, Git,
-Docker, Kubernetes rollout/scaling, and API test results. Capture fresh
-screenshots of the sign-up/login flow and Docker Desktop Kubernetes after
-enabling the cluster; old screenshots show the earlier API-only version.
+The `evidence/` directory contains genuine browser and terminal captures from
+the lab. Some screenshots record the earlier API-only release, including its
+image tag, five-test baseline, and three-replica scaling exercise; they are
+historical evidence, not the current authenticated deployment state. The
+current state is one authenticated API replica on a persistent volume, image
+`mwebazeivan/kijani-store:1.2.1`, and nine passing API tests. The active
+application is also available at <http://localhost:8080/> under systemd and
+<http://localhost:8081/> through the kind Kubernetes port-forward.
